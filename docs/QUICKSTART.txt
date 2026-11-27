@@ -1,0 +1,32 @@
+lunitiAI for Windows - quick start
+==================================
+
+lunitiAI is an AI helper that does repetitive work on your computer: sorting files, checking web pages for
+changes, drafting messages and filling in web forms. It shows you every step, asks before anything important,
+and can be stopped and undone.
+
+1. START
+   Double-click  lunitiAI.exe  in this folder.
+   A small window opens and lunitiAI appears in your web browser. Keep the small window open while you use it;
+   closing it stops lunitiAI.
+   (Windows may show "Windows protected your PC" because this app isn't signed yet: click "More info", then
+   "Run anyway".)
+
+2. CONNECT AN AI (about two minutes, once)
+   In lunitiAI, open "Access & settings" and choose an AI service:
+     - Groq or OpenRouter: free accounts; create an API key on their website and paste it in.
+     - FreeLLMAPI: a free app from the Microsoft Store that runs on your computer.
+   Your key is stored in Windows Credential Manager on this computer only.
+
+3. CHOOSE WHAT IT MAY TOUCH
+   Still in "Access & settings", add the folders and websites lunitiAI may use. It can't reach anything else.
+   It never deletes or overwrites files, and never types passwords or payment details.
+
+4. AUTOMATE SOMETHING
+   On Home, type what you want, for example:
+     "Every evening, sort my Downloads folder by file type and ask me first"
+   then press "Make it automatic". Check the draft, switch it on, and save.
+
+Stop anything at any time with "Stop everything" in the sidebar.
+Your data lives in  %LOCALAPPDATA%\lunitiAI  (delete that folder to start fresh).
+Needs: Windows 10 or 11 with Microsoft Edge (already included in Windows).

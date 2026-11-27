@@ -1,0 +1,10 @@
+.env
+data/
+__pycache__/
+.pytest_cache/
+node_modules/
+ui/dist/
+build/
+dist/
+release/
+*.spec

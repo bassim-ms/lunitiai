@@ -1,0 +1,156 @@
+@import "tailwindcss";
+
+/* lunitiAI design tokens: "Marble" palette. Enamel marble white base; baby blue, baby green and baby orange
+   accents. Pastels are used as FILLS behind deep "ink" text (never as text on white), so every pair stays
+   readable (4.5:1 or better). Components use these tokens, never raw hex. See docs/DESIGN_SYSTEM.md. */
+:root {
+  --page: #F6F4EF;          /* enamel marble white: the page */
+  --bg: #FFFFFF;            /* enamel white: cards, inputs */
+  --bg-subtle: #F2EFE9;     /* marble: sidebar, chips, quotes */
+  --bg-muted: #EBE8E0;
+  --line: #E6E2D8;
+  --line-strong: #D2CDC1;
+  --text: #1E2227;
+  --text-2: #555B64;
+  --text-3: #62676F;
+
+  --accent: #BFDDF7;        /* baby blue: primary buttons */
+  --accent-hover: #A8CFF1;
+  --accent-soft: #E7F1FB;
+  --on-accent: #12385A;
+  --link: #2A64A0;
+  --link-hover: #1B4D80;
+  --control: #3C79B6;
+  --focus: #6AA6DC;
+  --focus-soft: #DCEBF8;
+
+  --needs: #87470E;         /* baby orange family: needs you */
+  --needs-bg: #FFF4E8;
+  --needs-line: #F5D2AC;
+  --needs-fill: #FFDDB9;
+  --running: #1D5A90;       /* baby blue family: running */
+  --running-bg: #EDF5FD;
+  --running-fill: #C6E0F7;
+  --done: #1C6744;          /* baby green family: done */
+  --done-bg: #EEF8F2;
+  --done-fill: #C7EBD5;
+  --problem: #982D2A;       /* soft rose: stopped / problem */
+  --problem-bg: #FDF0EE;
+  --problem-line: #F0C7C3;
+  --problem-fill: #F6D3CF;
+
+  --shadow-soft: 0 1px 2px rgba(60, 52, 36, 0.05);
+  --shadow-card: 0 1px 2px rgba(60, 52, 36, 0.04), 0 12px 32px -20px rgba(60, 52, 36, 0.22);
+  --vein: #CFC8BA;
+  color-scheme: light;
+}
+
+.dark {
+  --page: #141619;
+  --bg: #1B1E22;
+  --bg-subtle: #1F2227;
+  --bg-muted: #272B31;
+  --line: #2E3238;
+  --line-strong: #3D424A;
+  --text: #ECEDEF;
+  --text-2: #B4B9C1;
+  --text-3: #9CA1A9;
+
+  --accent: #A3CBEF;
+  --accent-hover: #B8D7F3;
+  --accent-soft: #1E2B39;
+  --on-accent: #0E2A44;
+  --link: #9DC7F0;
+  --link-hover: #BDDAF5;
+  --control: #8FBDEB;
+  --focus: #8FBDEB;
+  --focus-soft: #1F3347;
+
+  --needs: #F6C08C;
+  --needs-bg: #261D14;
+  --needs-line: #4D3A26;
+  --needs-fill: #3D2D1C;
+  --running: #A3CBEF;
+  --running-bg: #17212C;
+  --running-fill: #1F3349;
+  --done: #9FDBB7;
+  --done-bg: #14211A;
+  --done-fill: #1D3527;
+  --problem: #F2A9A4;
+  --problem-bg: #261616;
+  --problem-line: #563130;
+  --problem-fill: #3D2322;
+
+  --shadow-soft: none;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --vein: #2A2E34;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-bg: var(--bg);
+  --color-bg-subtle: var(--bg-subtle);
+  --color-bg-muted: var(--bg-muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-text: var(--text);
+  --color-text-2: var(--text-2);
+  --color-text-3: var(--text-3);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --color-link: var(--link);
+  --color-focus: var(--focus);
+  --color-focus-soft: var(--focus-soft);
+  --color-needs: var(--needs);
+  --color-needs-bg: var(--needs-bg);
+  --color-needs-line: var(--needs-line);
+  --color-needs-fill: var(--needs-fill);
+  --color-running: var(--running);
+  --color-running-bg: var(--running-bg);
+  --color-running-fill: var(--running-fill);
+  --color-done: var(--done);
+  --color-done-bg: var(--done-bg);
+  --color-done-fill: var(--done-fill);
+  --color-problem: var(--problem);
+  --color-problem-bg: var(--problem-bg);
+  --color-problem-line: var(--problem-line);
+  --color-problem-fill: var(--problem-fill);
+  --font-sans: "Geist Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+
+/* Base element styles live in the base layer so Tailwind utilities can override them. */
+@layer base {
+  html, body, #root { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--page);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+  ::selection { background: var(--accent); color: var(--on-accent); }
+  a { color: var(--link); text-decoration: none; }
+  a:hover { color: var(--link-hover); text-decoration: underline; }
+  * { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+  button, input, textarea, select { font: inherit; color: inherit; }
+}
+
+/* A faint marble veining for the sidebar: the "enamel marble" surface. Purely decorative, very low contrast. */
+@layer components {
+  .marble {
+    background-color: var(--bg-subtle);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='900' viewBox='0 0 520 900'%3E%3Cg fill='none' stroke='%23000' stroke-linecap='round'%3E%3Cpath d='M-20 120 C 90 150, 140 60, 260 110 S 420 200, 560 150' stroke-width='1.1' opacity='.045'/%3E%3Cpath d='M-20 330 C 70 300, 160 380, 250 340 S 400 250, 560 320' stroke-width='.8' opacity='.04'/%3E%3Cpath d='M60 -10 C 90 140, 30 260, 120 420 S 140 700, 70 910' stroke-width='.9' opacity='.035'/%3E%3Cpath d='M-20 610 C 120 580, 180 680, 300 640 S 460 560, 560 620' stroke-width='1' opacity='.04'/%3E%3Cpath d='M380 -10 C 340 160, 430 300, 360 470 S 330 760, 420 910' stroke-width='.7' opacity='.03'/%3E%3Cpath d='M-20 820 C 100 790, 220 860, 330 815 S 480 770, 560 800' stroke-width='.8' opacity='.035'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 100% auto;
+    background-repeat: repeat-y;
+  }
+  .dark .marble { background-image: none; }
+}
+
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
