@@ -215,7 +215,7 @@ def test_stop_everything_pauses_triggers(client, fake_ai, downloads):
     run_id = client.post(f"/api/automations/{slow['id']}/run", json={"input": "x"}).json()["id"]
     time.sleep(0.2)
     res = client.post("/api/stop-everything").json()
-    assert res == {"stopped": 1, "paused": True}
+    assert res == {"stopped": 1, "paused": True, "agent_tasks_stopped": 0}
     assert client.get(f"/api/runs/{run_id}").json()["status"] == "stopped"
     assert client.get("/api/health").json()["paused"] is True
     (downloads / "new.pdf").write_text("x")

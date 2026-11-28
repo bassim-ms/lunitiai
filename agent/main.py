@@ -11,7 +11,7 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, field_validator
 
-from . import activity, ai, config, db, drafting, permissions, recipes, runner, stats, triggers, web
+from . import activity, agent, ai, browser, config, db, drafting, permissions, recipes, runner, stats, triggers, web
 
 RUN_TRIGGERS = True          # tests switch the background trigger loop off and call triggers.tick() themselves
 
@@ -20,9 +20,11 @@ RUN_TRIGGERS = True          # tests switch the background trigger loop off and 
 async def lifespan(_app: FastAPI):
     db.init_db()
     runner.recover_after_restart()
+    agent.recover_after_restart()
     triggers.reset()
     loop_task = asyncio.create_task(triggers.loop()) if RUN_TRIGGERS else None
     yield
+    await agent.shutdown()
     if loop_task:
         loop_task.cancel()
         with contextlib.suppress(asyncio.CancelledError):
@@ -55,8 +57,10 @@ async def local_only(request, call_next):
 
 
 def _http(e: Exception) -> HTTPException:
-    if isinstance(e, recipes.NotFound):
+    if isinstance(e, (recipes.NotFound, agent.NotFound)):
         return HTTPException(404, str(e))
+    if isinstance(e, (agent.InvalidState, browser.BrowserError)):
+        return HTTPException(409, str(e))
     if isinstance(e, (recipes.InvalidRecipe, permissions.PermissionDenied, drafting.DraftFailed)):
         return HTTPException(422, str(e))
     if isinstance(e, recipes.InvalidState):
@@ -67,7 +71,7 @@ def _http(e: Exception) -> HTTPException:
 
 
 KNOWN = (recipes.NotFound, recipes.InvalidRecipe, recipes.InvalidState, permissions.PermissionDenied,
-         drafting.DraftFailed, activity.DuplicateRequest)
+         drafting.DraftFailed, activity.DuplicateRequest, agent.NotFound, agent.InvalidState, browser.BrowserError)
 
 
 def _wrap(fn):
@@ -114,6 +118,31 @@ class SettingsIn(BaseModel):
     theme: Literal["light", "dark"] | None = None
     default_model: str | None = Field(None, min_length=1, max_length=200)
     show_browser: bool | None = None
+    agent_show_window: bool | None = None
+    agent_allow_local: bool | None = None
+
+
+class AgentTaskIn(BaseModel):
+    instruction: str = Field(..., min_length=3, max_length=4_000)
+
+    @field_validator("instruction")
+    @classmethod
+    def _nonblank(cls, v: str) -> str:
+        if not v.strip():
+            raise ValueError("Please describe what you'd like lunitiAI to do.")
+        return v
+
+
+class AgentNoteIn(BaseModel):
+    note: str | None = Field(None, max_length=2_000)
+
+
+class AgentAnswerIn(BaseModel):
+    text: str = Field(..., min_length=1, max_length=2_000)
+
+
+class BrowseIn(BaseModel):
+    url: str = Field(..., min_length=1, max_length=2_000)
 
 
 class FolderIn(BaseModel):
@@ -143,18 +172,26 @@ def health():
 def get_settings():
     return {"provider": config.ai_provider_name(), "base_url": config.ai_base_url(), "key_configured": ai.key_configured(),
             "key_preview": ai.masked_key(), "default_model": activity.default_model(),
-            "timeout_seconds": config.ai_timeout_seconds(), "theme": db.get_setting("theme", "light"),
-            "show_browser": db.get_setting("show_browser", "1") == "1", "started_at": STARTED_AT}
+            "timeout_seconds": config.ai_timeout_seconds(), "theme": db.get_setting("theme", "dark"),
+            "show_browser": db.get_setting("show_browser", "1") == "1",
+            "agent_show_window": db.get_setting("agent_show_window", "1") == "1",
+            "agent_allow_local": db.get_setting("agent_allow_local", "0") == "1", "started_at": STARTED_AT}
 
 
 @app.put("/api/settings")
-def put_settings(body: SettingsIn):
+async def put_settings(body: SettingsIn):
     if body.theme:
         db.set_setting("theme", body.theme)
     if body.default_model:
         db.set_setting("default_model", body.default_model.strip())
     if body.show_browser is not None:
         db.set_setting("show_browser", "1" if body.show_browser else "0")
+    for key in ("agent_show_window", "agent_allow_local"):
+        val = getattr(body, key)
+        if val is not None:
+            db.set_setting(key, "1" if val else "0")
+            if key == "agent_show_window" and browser.session().running and not _agent_busy():
+                await browser.reset_session()          # reopens with the new setting next time
     return get_settings()
 
 
@@ -234,7 +271,9 @@ def forget_key():
 # ------------------------------------------------------------------ safety: stop and pause
 @app.post("/api/stop-everything")
 async def stop_everything():
-    return await runner.stop_everything()
+    result = await runner.stop_everything()
+    result["agent_tasks_stopped"] = await agent.stop_all()
+    return result
 
 
 @app.post("/api/resume")
@@ -283,7 +322,7 @@ def screenshot(name: str):
     path = web.shots_dir() / name
     if not web.SHOT_NAME_RE.match(name) or not path.is_file():
         raise HTTPException(404, "Screenshot not found")
-    return FileResponse(path, media_type="image/png")
+    return FileResponse(path, media_type="image/jpeg" if name.endswith(".jpg") else "image/png")
 
 
 # ------------------------------------------------------------------ home + activity
@@ -388,6 +427,118 @@ def list_approvals(status: Literal["pending", "decided", "all"] = "all"):
 @app.post("/api/approvals/{approval_id}/decision")
 async def decide(approval_id: str, body: DecisionIn):
     return _wrap(lambda: runner.decide(approval_id, body.decision == "approve", body.note))
+
+
+# ------------------------------------------------------------------ the browser agent
+def _agent_busy() -> bool:
+    with db.connect() as conn:
+        return conn.execute("SELECT 1 FROM agent_tasks WHERE status IN ('running')").fetchone() is not None
+
+
+@app.post("/api/agent/tasks")
+async def agent_create(body: AgentTaskIn):
+    if not ai.key_configured():
+        raise HTTPException(409, "Connect an AI service first (Settings), then try again.")
+    return await agent.create_task(body.instruction)
+
+
+@app.get("/api/agent/tasks")
+def agent_list(limit: int = Query(30, ge=1, le=100)):
+    return agent.list_tasks(limit)
+
+
+@app.get("/api/agent/tasks/{task_id}")
+def agent_get(task_id: str, after: int = Query(0, ge=0)):
+    return _wrap(lambda: agent.get_task(task_id, after))
+
+
+@app.post("/api/agent/tasks/{task_id}/approve")
+async def agent_approve(task_id: str):
+    return await _await(agent.approve(task_id))
+
+
+@app.post("/api/agent/tasks/{task_id}/decline")
+async def agent_decline(task_id: str, body: AgentNoteIn):
+    return await _await(agent.decline(task_id, body.note))
+
+
+@app.post("/api/agent/tasks/{task_id}/answer")
+async def agent_answer(task_id: str, body: AgentAnswerIn):
+    return await _await(agent.answer(task_id, body.text))
+
+
+@app.post("/api/agent/tasks/{task_id}/signin-window")
+async def agent_signin_window(task_id: str):
+    return await _await(agent.open_signin_window(task_id))
+
+
+@app.post("/api/agent/tasks/{task_id}/signed-in")
+async def agent_signed_in(task_id: str):
+    return await _await(agent.signed_in(task_id))
+
+
+@app.post("/api/agent/tasks/{task_id}/stop")
+async def agent_stop(task_id: str):
+    return await _await(agent.stop(task_id))
+
+
+@app.get("/api/browser/state")
+async def browser_state():
+    s = browser.session()
+    state = await s.state()
+    state["signin_window_open"] = s.signin_window_open()
+    state["busy"] = _agent_busy()
+    return state
+
+
+@app.get("/api/browser/live")
+async def browser_live():
+    from fastapi.responses import Response
+    img = await browser.session().live_screenshot()
+    if not img:
+        raise HTTPException(404, "The browser isn't open.")
+    return Response(img, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
+
+
+async def _manual(fn):
+    """You can look around in lunitiAI's browser yourself, but not while a task is driving it."""
+    if _agent_busy():
+        raise HTTPException(409, "A task is using the browser right now.")
+    try:
+        await fn(browser.session())
+    except browser.BrowserError as e:
+        raise HTTPException(409, str(e))
+    return await browser_state()
+
+
+@app.post("/api/browser/open")
+async def browser_open(body: BrowseIn):
+    url = body.url.strip()
+    url = url if "://" in url else "https://" + url
+    return await _manual(lambda s: s.goto(url))
+
+
+@app.post("/api/browser/back")
+async def browser_back():
+    return await _manual(lambda s: s.back())
+
+
+@app.post("/api/browser/forward")
+async def browser_forward():
+    return await _manual(lambda s: s.forward())
+
+
+@app.post("/api/browser/reload")
+async def browser_reload():
+    return await _manual(lambda s: s.reload())
+
+
+@app.post("/api/browser/close")
+async def browser_close():
+    if _agent_busy():
+        raise HTTPException(409, "A task is using the browser right now.")
+    await browser.reset_session()
+    return {"open": False}
 
 
 # ------------------------------------------------------------------ the built UI (single-command mode)

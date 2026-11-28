@@ -25,7 +25,7 @@ HEADLESS_OVERRIDE: bool | None = None      # tests force headless
 NAV_TIMEOUT_MS = 30_000
 SETTLE_MS = 6_000
 MAX_TEXT = 15_000
-SHOT_NAME_RE = re.compile(r"^[a-z0-9_]+\.png$")
+SHOT_NAME_RE = re.compile(r"^[a-z0-9_]+\.(png|jpg)$")
 SENSITIVE_FIELD = re.compile(r"pass(word|wd)?|cc-|card|cvc|cvv|iban|security.?code|pin\b", re.I)
 _locks: dict[int, asyncio.Lock] = {}
 

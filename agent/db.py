@@ -14,7 +14,39 @@ from datetime import datetime, timezone
 
 from . import config
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
+
+# Browser agent: a task the person describes, and every step the agent takes (with screenshots as evidence).
+MIGRATION_4 = """
+ALTER TABLE ai_calls ADD COLUMN task_id TEXT;
+CREATE TABLE IF NOT EXISTS agent_tasks (
+    id             TEXT PRIMARY KEY,
+    instruction    TEXT NOT NULL,
+    status         TEXT NOT NULL,       -- planning | awaiting_approval | running | waiting_for_you | completed | failed | stopped
+    understanding  TEXT,
+    plan           TEXT,                -- JSON list of plan steps
+    plan_progress  INTEGER NOT NULL DEFAULT 0,
+    notes          TEXT NOT NULL DEFAULT '[]',   -- JSON: findings the agent saved while working
+    report         TEXT,                -- JSON: summary + evidence
+    pending        TEXT,                -- JSON: what the agent is waiting for (plan / action / sign-in / question)
+    stop_requested INTEGER NOT NULL DEFAULT 0,
+    created_at     TEXT NOT NULL,
+    completed_at   TEXT
+);
+CREATE TABLE IF NOT EXISTS agent_steps (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    task_id     TEXT NOT NULL REFERENCES agent_tasks(id) ON DELETE CASCADE,
+    kind        TEXT NOT NULL,          -- plan | think | action | check | approval | signin | question | report | error
+    title       TEXT NOT NULL,          -- plain language
+    detail      TEXT,
+    action      TEXT,                   -- JSON of the action taken
+    url         TEXT,
+    screenshot  TEXT,
+    ok          INTEGER,                -- 1 succeeded, 0 failed, NULL n/a
+    created_at  TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_agent_steps_task ON agent_steps(task_id);
+"""
 
 # Phase 2: websites lunitiAI may visit, remembered page versions (for change checks), screenshots.
 MIGRATION_3 = """
@@ -206,8 +238,10 @@ def init_db() -> None:
             conn.executescript(MIGRATION_2)
         if version < 3:
             conn.executescript(MIGRATION_3)
+        if version < 4:
+            conn.executescript(MIGRATION_4)
         conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
-        conn.execute("INSERT OR IGNORE INTO settings(key, value) VALUES ('theme', 'light')")
+        conn.execute("INSERT OR IGNORE INTO settings(key, value) VALUES ('theme', 'dark')")
         if not conn.execute("SELECT 1 FROM settings WHERE key='sample_seeded'").fetchone():
             ts = now()
             conn.execute(

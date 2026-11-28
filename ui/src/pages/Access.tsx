@@ -294,14 +294,22 @@ export default function Access() {
           </Field>
           <label className="flex items-start gap-2.5 text-[14.5px]">
             <input type="checkbox" className="mt-1 h-4 w-4 accent-[var(--control)]" checked={!!s.show_browser} onChange={(e) => save({ show_browser: e.target.checked })} />
-            <span>Show the browser window while lunitiAI works<span className="block text-[13px] text-text-3">Watch it open pages and fill in forms. Turn off to have it work in the background; screenshots are kept either way.</span></span>
+            <span>Show the browser window while automations work<span className="block text-[13px] text-text-3">Watch it open pages and fill in forms. Turn off to have it work in the background; screenshots are kept either way.</span></span>
+          </label>
+          <label className="flex items-start gap-2.5 text-[14.5px]">
+            <input type="checkbox" className="mt-1 h-4 w-4 accent-[var(--control)]" checked={!!s.agent_show_window} onChange={(e) => save({ agent_show_window: e.target.checked })} />
+            <span>Open the agent’s browser as a normal Edge window (recommended)<span className="block text-[13px] text-text-3">You can watch it work there as well as on the Agent page. If you turn this off it works hidden, but many search engines then refuse it with “are you a robot?” checks.</span></span>
+          </label>
+          <label className="flex items-start gap-2.5 text-[14.5px]">
+            <input type="checkbox" className="mt-1 h-4 w-4 accent-[var(--control)]" checked={!!s.agent_allow_local} onChange={(e) => save({ agent_allow_local: e.target.checked })} />
+            <span>Allow local test sites<span className="block text-[13px] text-text-3">Lets the agent open addresses on this computer or your local network (like 127.0.0.1). Off by default; only turn on for testing.</span></span>
           </label>
           <fieldset className="m-0 flex flex-col gap-1.5 border-0 p-0">
             <legend className="mb-1.5 text-[13.5px] font-medium text-text-2">Appearance</legend>
             <div className="flex gap-2">
-              {(['light', 'dark'] as const).map((t) => (
+              {([['dark', 'Luniti (dark)'], ['light', 'Marble (light)']] as const).map(([t, label]) => (
                 <button key={t} type="button" aria-pressed={s.theme === t} onClick={() => save({ theme: t })}
-                  className={cx('h-11 rounded-[10px] border px-4 text-[14.5px] capitalize', s.theme === t ? 'border-text font-medium' : 'border-line-strong text-text-2')}>{t}</button>
+                  className={cx('h-11 rounded-[10px] border px-4 text-[14.5px]', s.theme === t ? 'border-text font-medium' : 'border-line-strong text-text-2')}>{label}</button>
               ))}
             </div>
           </fieldset>

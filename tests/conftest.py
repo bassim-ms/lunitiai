@@ -70,6 +70,9 @@ def env(tmp_path, monkeypatch, fake_ai):
     secrets_store._memory.clear()
     monkeypatch.setattr(main, "ALLOWED_HOSTS", {"127.0.0.1", "localhost", "testserver"})
     monkeypatch.setattr(activity, "RETRY_DELAY_S", 0)
+    from agent import agent as agent_mod
+    monkeypatch.setattr(agent_mod, "AI_RETRY_DELAYS", (0, 0, 0))
+    monkeypatch.setattr(agent_mod, "AI_MIN_GAP_S", 0)
     monkeypatch.setattr(files, "SETTLE_SECONDS", 0)                 # test files are brand new
     monkeypatch.setattr(permissions, "blocked_roots", lambda: [])   # pytest's tmp folders live under AppData
     monkeypatch.setattr(main, "RUN_TRIGGERS", False)                # tests call triggers.tick() themselves

@@ -159,3 +159,37 @@ export function siteFor(url: string, sites: Site[]): Site | null {
   if (!h) return null
   return sites.find((s) => h === s.host || h.endsWith(`.${s.host}`)) || null
 }
+
+/* ---------- the browser agent ---------- */
+export type TaskStatus = 'planning' | 'awaiting_approval' | 'running' | 'waiting_for_you' | 'completed' | 'failed' | 'stopped'
+export type AgentStepKind = 'plan' | 'think' | 'action' | 'check' | 'approval' | 'signin' | 'question' | 'report' | 'error'
+export interface AgentStep {
+  id: number; kind: AgentStepKind; title: string; detail: string | null; action: Record<string, any> | null
+  url: string | null; screenshot: string | null; ok: 0 | 1 | null; created_at: string
+}
+export type Pending =
+  | { kind: 'plan'; sites: string[]; needs_signin: string[]; needs_ok: string[] }
+  | { kind: 'action'; action: Record<string, any>; title: string; reason: string; preview: string | null; screenshot?: string | null }
+  | { kind: 'signin' | 'captcha'; url: string; site: string; window_open?: boolean; screenshot?: string | null }
+  | { kind: 'question'; question: string; screenshot?: string | null }
+  | { kind: 'retry'; error?: string; reason?: 'restart'; screenshot?: string | null }
+export interface CheckedDoc { kind: 'google_doc'; url: string; title: string; title_set: boolean; paragraphs_expected: number; paragraphs_found: number; headings_expected?: number; headings_found?: number; method?: string; leftover_marks?: number; links_expected?: number; links_saved?: number; sources?: { links: number; links_visited: number; unvisited: string[] }; verified: boolean }
+export interface Report { summary: string; evidence: string[]; checked?: CheckedDoc[]; notes?: string[]; final_url?: string | null; screenshot?: string | null; actions?: number; pages_read?: string[] }
+export interface AgentTask {
+  id: string; instruction: string; status: TaskStatus; understanding: string | null; plan: string[]; plan_progress: number
+  notes: string[]; report: Report | null; pending: Pending | null; stop_requested: boolean; created_at: string
+  completed_at: string | null; steps: AgentStep[]; ai_calls: number
+}
+export interface TaskSummary { id: string; instruction: string; status: TaskStatus; understanding: string | null; created_at: string; completed_at: string | null; report: Report | null; actions: number; last_screenshot: string | null }
+export interface BrowserState { open: boolean; tabs: { index: number; title: string; url: string; active: boolean }[]; url: string; title: string; loading: boolean; signin_window_open?: boolean; busy?: boolean }
+
+export const TASK_STATUS: Record<TaskStatus, { label: string; tone: Tone }> = {
+  planning: { label: 'Planning', tone: 'running' },
+  awaiting_approval: { label: 'Plan needs your OK', tone: 'needs' },
+  running: { label: 'Working', tone: 'running' },
+  waiting_for_you: { label: 'Waiting for you', tone: 'needs' },
+  completed: { label: 'Done', tone: 'done' },
+  failed: { label: 'Stopped by a problem', tone: 'problem' },
+  stopped: { label: 'Stopped', tone: 'neutral' },
+}
+export const ACTIVE_TASK: TaskStatus[] = ['planning', 'awaiting_approval', 'running', 'waiting_for_you']

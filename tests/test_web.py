@@ -59,6 +59,23 @@ class LocalTestSite:
                     self._send(f"<html><body><p>Outer page</p><iframe src='http://localhost:{site.port}/news'></iframe></body></html>")
                 elif self.path == "/form":
                     self._send(FORM)
+                elif self.path == "/contact":                    # the form without a password box
+                    self._send("\n".join(l for l in FORM.splitlines() if 'id="pw"' not in l))
+                elif self.path == "/find":                       # a search box whose results come via a redirect
+                    self._send("<html><body><form action='/go'><input type='search' name='q' aria-label='Search'>"
+                               "<button>Search</button></form></body></html>")
+                elif self.path.startswith("/go?"):
+                    self._send("", 302, {"Location": "/news"})
+                elif self.path == "/article":                    # long article + a small hidden reCAPTCHA widget
+                    self._send("<html><body><h1>Gravity</h1>" + "<p>Spacetime curves around mass. </p>" * 120 +
+                               "<iframe src='/recaptcha/api2/anchor' width='256' height='60'></iframe></body></html>")
+                elif self.path == "/challenge":
+                    self._send("<html><body><p>Unfortunately, bots use DuckDuckGo too. Please complete the following "
+                               "challenge.</p></body></html>")
+                elif self.path == "/promo":                      # a small promo <article> before the real one
+                    self._send("<html><body><article><p>Subscribe to our newsletter!</p></article>"
+                               "<main><h1>Entanglement</h1>" + "<p>Two particles share one quantum state. </p>" * 40 +
+                               "</main></body></html>")
                 elif self.path == "/thanks":
                     self._send("<html><body><p>Thank-you page: message received.</p></body></html>")
                 elif self.path == "/form-prg":

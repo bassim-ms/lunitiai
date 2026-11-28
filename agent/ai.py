@@ -5,6 +5,7 @@ Ported from the MVP's llm.py. Uses only documented FreeLLMAPI behaviour:
   X-Routed-Via (<platform>/<model>), X-Fallback-Attempts / X-Fallback-Trail headers.
 The API key never leaves this process and is never logged or stored.
 """
+import asyncio
 import time
 from dataclasses import dataclass
 from urllib.parse import unquote
@@ -97,13 +98,17 @@ async def chat(prompt: str, model: str, system_prompt: str | None = None,
         body["temperature"] = temperature
     headers = _headers()
     start = time.perf_counter()
+    limit = config.ai_timeout_seconds()
     try:
-        async with _client(httpx.Timeout(config.ai_timeout_seconds(), connect=10)) as client:
-            resp = await client.post(f"{config.ai_base_url()}/chat/completions", json=body, headers=headers)
+        async with _client(httpx.Timeout(limit, connect=10)) as client:
+            # httpx's timeout only covers the gap between bytes, so a server that trickles data could keep
+            # a request open forever (seen live: an hour). This is a hard deadline for the whole answer.
+            resp = await asyncio.wait_for(
+                client.post(f"{config.ai_base_url()}/chat/completions", json=body, headers=headers), limit + min(5.0, limit))
     except httpx.ConnectError:
         raise _connection_error()
-    except httpx.TimeoutException:
-        raise AIError("timeout", f"The AI did not answer within {config.ai_timeout_seconds():.0f} seconds.")
+    except (httpx.TimeoutException, asyncio.TimeoutError):
+        raise AIError("timeout", f"The AI did not answer within {limit:.0f} seconds.")
     except httpx.HTTPError as e:
         raise AIError("network", f"Network problem while talking to {config.ai_provider_name()}: {type(e).__name__}")
     latency_ms = int((time.perf_counter() - start) * 1000)

@@ -45,45 +45,48 @@
   color-scheme: light;
 }
 
+/* "Luniti" (the default): true black, a faint grid, film grain and a soft violet glow, like luniti.app.
+   Emerald = done / live, orange = needs you, violet = the agent working. Text pairs are 4.5:1 or better. */
 .dark {
-  --page: #141619;
-  --bg: #1B1E22;
-  --bg-subtle: #1F2227;
-  --bg-muted: #272B31;
-  --line: #2E3238;
-  --line-strong: #3D424A;
-  --text: #ECEDEF;
-  --text-2: #B4B9C1;
-  --text-3: #9CA1A9;
+  --page: #050506;
+  --bg: #0C0C10;
+  --bg-subtle: #101015;
+  --bg-muted: #17171D;
+  --line: #1F1F27;
+  --line-strong: #30303A;
+  --text: #F5F5F7;
+  --text-2: #B1B1BC;
+  --text-3: #8E8E9A;
 
-  --accent: #A3CBEF;
-  --accent-hover: #B8D7F3;
-  --accent-soft: #1E2B39;
-  --on-accent: #0E2A44;
-  --link: #9DC7F0;
-  --link-hover: #BDDAF5;
-  --control: #8FBDEB;
-  --focus: #8FBDEB;
-  --focus-soft: #1F3347;
+  --accent: #F5F5F7;        /* white pill buttons on black */
+  --accent-hover: #FFFFFF;
+  --accent-soft: #17122B;
+  --on-accent: #08080B;
+  --link: #C9BBFF;
+  --link-hover: #E0D8FF;
+  --control: #A78BFA;
+  --focus: #A78BFA;
+  --focus-soft: #241B45;
 
-  --needs: #F6C08C;
-  --needs-bg: #261D14;
-  --needs-line: #4D3A26;
-  --needs-fill: #3D2D1C;
-  --running: #A3CBEF;
-  --running-bg: #17212C;
-  --running-fill: #1F3349;
-  --done: #9FDBB7;
-  --done-bg: #14211A;
-  --done-fill: #1D3527;
-  --problem: #F2A9A4;
-  --problem-bg: #261616;
-  --problem-line: #563130;
-  --problem-fill: #3D2322;
+  --needs: #FDBA74;
+  --needs-bg: #1A1109;
+  --needs-line: #4A2E12;
+  --needs-fill: #33200D;
+  --running: #C4B5FD;
+  --running-bg: #120F24;
+  --running-fill: #231A46;
+  --done: #6EE7B7;
+  --done-bg: #08190F;
+  --done-fill: #0F3324;
+  --problem: #FCA5A5;
+  --problem-bg: #1C0C0C;
+  --problem-line: #4A1D1D;
+  --problem-fill: #361414;
 
+  --glow: rgba(139, 92, 246, 0.38);
   --shadow-soft: none;
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --vein: #2A2E34;
+  --shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.02), 0 18px 50px -30px rgba(0, 0, 0, 0.9);
+  --vein: #1A1A20;
   color-scheme: dark;
 }
 
@@ -118,8 +121,9 @@
   --color-problem-bg: var(--problem-bg);
   --color-problem-line: var(--problem-line);
   --color-problem-fill: var(--problem-fill);
-  --font-sans: "Geist Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Inter Variable", "Geist Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, "Cascadia Code", Consolas, monospace;
+  --font-serif: "Fraunces", Georgia, serif;
 }
 
 /* Base element styles live in the base layer so Tailwind utilities can override them. */
@@ -150,7 +154,51 @@
     background-size: 100% auto;
     background-repeat: repeat-y;
   }
-  .dark .marble { background-image: none; }
+  .dark .marble { background: rgba(8, 8, 11, 0.72); backdrop-filter: blur(14px); background-image: none; }
+
+  /* luniti-style type: heavy, tight headlines with an italic serif accent word */
+  .display { font-weight: 900; letter-spacing: -0.045em; line-height: 0.98; }
+  .serif-accent { font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: -0.02em; }
+  .eyebrow { font-size: 11.5px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-3); }
+
+  /* the page backdrop (dark theme): faint grid + violet glow + film grain */
+  .dark body {
+    background-color: var(--page);
+    background-image:
+      radial-gradient(900px 480px at 62% -120px, rgba(139, 92, 246, 0.20), transparent 70%),
+      radial-gradient(700px 420px at 8% 110%, rgba(16, 185, 129, 0.07), transparent 70%),
+      linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+    background-size: auto, auto, 56px 56px, 56px 56px;
+    background-attachment: fixed;
+  }
+  .dark body::after {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 60; opacity: 0.06; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .glass { background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(16px); }
+  .glow-frame { box-shadow: 0 0 0 1px var(--line-strong), 0 30px 90px -40px var(--glow, rgba(60, 120, 200, .35)); }
+  .glow-frame.live { box-shadow: 0 0 0 1px rgba(167, 139, 250, 0.45), 0 0 60px -12px var(--glow, rgba(60, 120, 200, .45)); }
+
+  .pill { border-radius: 999px; }
+  .rise { animation: rise .5s cubic-bezier(.2, .7, .2, 1) both; }
+  .fade { animation: fade .4s ease both; }
+  .loading-bar { position: relative; overflow: hidden; }
+  .loading-bar::after {
+    content: ""; position: absolute; inset: 0; width: 40%;
+    background: linear-gradient(90deg, transparent, var(--control), transparent);
+    animation: slide 1.1s ease-in-out infinite;
+  }
+  .shimmer {
+    background: linear-gradient(90deg, var(--text-3), var(--text), var(--text-3)); background-size: 200% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 2.2s linear infinite;
+  }
 }
+
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

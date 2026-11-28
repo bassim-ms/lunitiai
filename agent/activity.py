@@ -27,7 +27,7 @@ def default_model() -> str:
 
 async def run_ai_call(*, prompt: str, model: str | None, system_prompt: str | None, temperature: float | None,
                       source: str, run_id: str | None = None, step_index: int | None = None,
-                      client_request_id: str | None = None) -> dict:
+                      client_request_id: str | None = None, task_id: str | None = None) -> dict:
     """Ask the AI once (with one retry on temporary errors) and record every real stage."""
     model = model or default_model()
     t0 = time.perf_counter()
@@ -37,9 +37,9 @@ async def run_ai_call(*, prompt: str, model: str | None, system_prompt: str | No
         with db.connect() as conn:
             conn.execute(
                 "INSERT INTO ai_calls(id, created_at, source, run_id, step_index, client_request_id, prompt, system_prompt,"
-                " temperature, model_requested, provider, status) VALUES (?,?,?,?,?,?,?,?,?,?,?, 'running')",
+                " temperature, model_requested, provider, status, task_id) VALUES (?,?,?,?,?,?,?,?,?,?,?, 'running', ?)",
                 (call_id, received, source, run_id, step_index, client_request_id, prompt, system_prompt, temperature,
-                 model, config.ai_provider_name()))
+                 model, config.ai_provider_name(), task_id))
             db.add_event(conn, "request_received", "Received the task.",
                          detail=f"Source: {source}. Prompt length {len(prompt)} characters.", ai_call_id=call_id, ts=received)
             db.add_event(conn, "validation_completed", "Checked the task is valid.",
