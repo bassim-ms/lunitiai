@@ -124,11 +124,11 @@ function Websites() {
   return (
     <section aria-labelledby="sites" className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h2 id="sites" className="m-0 text-[13px] font-semibold uppercase tracking-[0.06em] text-text-2">Websites lunitiAI may visit</h2>
-        <p className="m-0 text-[14.5px] text-text-2">lunitiAI opens these in its own browser, separate from yours. It can't see your bookmarks, logins or cookies. Anything a page tries to load from other sites is blocked.</p>
+        <h2 id="sites" className="m-0 text-[13px] font-semibold uppercase tracking-[0.06em] text-text-2">Websites automations may visit</h2>
+        <p className="m-0 text-[14.5px] text-text-2">Automations open these in lunitiAI's own browser, separate from yours. It can't see your bookmarks, logins or cookies. Anything a page tries to load from other sites is blocked. (The browser agent doesn't use this list: it asks you about each task's plan instead.)</p>
       </div>
       {!sites ? <Loading /> : sites.length === 0 ? (
-        <p className="m-0 text-[14.5px]">None yet, so lunitiAI can't open any websites.</p>
+        <p className="m-0 text-[14.5px]">None yet, so automations can't open any websites.</p>
       ) : (
         <ul className="m-0 list-none border-t border-line p-0">
           {sites.map((s) => (
@@ -279,7 +279,8 @@ export default function Access() {
         <ul className="m-0 list-none border-t border-line p-0 text-[15px]">
           <li className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-line py-3.5"><span className="min-w-[180px] font-medium">AI service</span><span className="text-text-2">{s.key_configured ? `Connected to ${s.provider}` : 'Not connected yet'}</span></li>
           <li className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-line py-3.5"><span className="min-w-[180px] font-medium">Other folders</span><span className="text-text-2">No access. System folders can never be added.</span></li>
-          <li className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-line py-3.5"><span className="min-w-[180px] font-medium">Email, websites, apps</span><span className="text-text-2">No access.</span></li>
+          <li className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-line py-3.5"><span className="min-w-[180px] font-medium">Browser agent</span><span className="text-text-2">Public websites, only after you approve the task's plan. Never your own computer or local network.</span></li>
+          <li className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-line py-3.5"><span className="min-w-[180px] font-medium">Email and other apps</span><span className="text-text-2">No access.</span></li>
         </ul>
       </section>
 

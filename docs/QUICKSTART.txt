@@ -1,9 +1,9 @@
 lunitiAI for Windows - quick start
 ==================================
 
-lunitiAI is an AI helper that does repetitive work on your computer: sorting files, checking web pages for
-changes, drafting messages and filling in web forms. It shows you every step, asks before anything important,
-and can be stopped and undone.
+lunitiAI is a free AI helper that does tasks for you in its own web browser. You describe a task in normal words,
+it shows you a plan, and it only starts when you say yes. It asks before anything important, never types
+passwords or payment details, and shows you every step it took.
 
 1. START
    Double-click  lunitiAI.exe  in this folder.
@@ -13,20 +13,24 @@ and can be stopped and undone.
    "Run anyway".)
 
 2. CONNECT AN AI (about two minutes, once)
-   In lunitiAI, open "Access & settings" and choose an AI service:
+   Open "Access & settings" and choose an AI service under "AI connection":
+     - FreeLLMAPI: a free app from the Microsoft Store that runs on your computer and combines free AI services.
      - Groq or OpenRouter: free accounts; create an API key on their website and paste it in.
-     - FreeLLMAPI: a free app from the Microsoft Store that runs on your computer.
-   Your key is stored in Windows Credential Manager on this computer only.
+     - OpenAI or another service: if you already pay for one.
+   Paste your key and press "Save and test". Your key is stored in Windows Credential Manager on this computer only.
 
-3. CHOOSE WHAT IT MAY TOUCH
-   Still in "Access & settings", add the folders and websites lunitiAI may use. It can't reach anything else.
-   It never deletes or overwrites files, and never types passwords or payment details.
+3. GIVE IT A TASK
+   On the Agent page, type what you want, for example:
+     "Find three beginner guides to black holes and write me a short Google Doc comparing them"
+   Press "Plan it", read the plan, then press "Start". Watch it work in its own Edge window.
+   If it reaches a sign-in page, it stops and lets you sign in yourself. It never sees your password.
 
-4. AUTOMATE SOMETHING
-   On Home, type what you want, for example:
-     "Every evening, sort my Downloads folder by file type and ask me first"
-   then press "Make it automatic". Check the draft, switch it on, and save.
+4. WHEN IT ASKS YOU
+   Before sending a form, buying, deleting, accepting cookies or creating a Google Doc, it shows you exactly what
+   will happen and waits for "Yes, do it" or "No". If a free AI service is busy, press "Try again" a minute later.
 
-Stop anything at any time with "Stop everything" in the sidebar.
+Stop a task with "Stop", or everything with "Stop everything" in the sidebar.
+Older tools (Overview, Automations, Activity) are in the sidebar too; automations can only use the folders and
+websites you add in "Access & settings".
 Your data lives in  %LOCALAPPDATA%\lunitiAI  (delete that folder to start fresh).
 Needs: Windows 10 or 11 with Microsoft Edge (already included in Windows).
