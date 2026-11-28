@@ -170,7 +170,7 @@ Attempt 4 delivered every requirement with only your three approvals plus one Tr
 - **The draft check (section 4, item 16)** checks that a comparison section exists, not how good the comparison is.
 - **Free AI limits:** long research tasks can hit FreeLLMAPI's free-tier limits and need a Try again. More provider keys in FreeLLMAPI make this rarer.
 - **A clean, unassisted repeat** of the ideal demo on the rebuilt app hasn't been done yet (see 3e).
-- **The packaged .exe has not been rebuilt** with the agent. Tests ran on the development version (`http://127.0.0.1:8120`).
+- **The packaged .exe was rebuilt** on 28 November (`release\lunitiAI-windows.zip`, 83 MB) and smoke-tested with a scratch data folder: it starts, finds the AI key, serves the new interface (identical to the tested build), and its Edge opens a real web page with a live picture. All demo runs above used the development version (`http://127.0.0.1:8120`); a full agent task hasn't been run in the .exe yet.
 - **Search engines may still show "are you a robot?" checks.** lunitiAI pauses and lets you solve them yourself; it never tries to get around them.
 - **The AI can make judgment mistakes** (e.g. the wrong field). That's why important actions show you exactly what will happen first.
 - Free AI models vary in speed and quality; a task can take 1–3 minutes.
